@@ -4,5 +4,6 @@ CREATE TABLE IF NOT EXISTS logs (
   level      TEXT        NOT NULL CHECK (level IN ('debug','info','warn','error')),
   message    TEXT        NOT NULL,
   timestamp  TIMESTAMPTZ NOT NULL,
-  trace_id   TEXT
+  trace_id   TEXT,
+  PRIMARY KEY (id, timestamp)
 );

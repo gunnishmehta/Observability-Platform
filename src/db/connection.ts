@@ -7,4 +7,7 @@ export const pool = new Pool({
   database: config.postgres.database,
   user: config.postgres.user,
   password: config.postgres.password,
+  max: 10,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 5_000,
 });
