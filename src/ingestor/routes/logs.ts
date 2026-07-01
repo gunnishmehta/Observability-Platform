@@ -30,11 +30,17 @@ logsRouter.post('/', async (req: Request, res: Response) => {
 
   const entry: LogEntry = { service, level: level as LogLevel, message, timestamp, traceId };
 
-  const producer = await createProducer();
-  await producer.send({
-    topic: config.kafka.topics.logs,
-    messages: [{ value: JSON.stringify(entry) }],
-  });
+  try {
+    const producer = await createProducer();
+    await producer.send({
+      topic: config.kafka.topics.logs,
+      messages: [{ value: JSON.stringify(entry) }],
+    });
+  } catch (err) {
+    console.error('Failed to publish log to Kafka:', err);
+    res.status(503).json({ error: 'Log ingestion temporarily unavailable' });
+    return;
+  }
 
   logsReceived.inc({ service, level: level as string });
 

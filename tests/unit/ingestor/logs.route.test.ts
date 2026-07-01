@@ -2,8 +2,8 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import request from 'supertest';
 
 jest.mock('../../../src/kafka/producer', () => ({
-  createProducer: jest.fn().mockResolvedValue({
-    send: jest.fn().mockResolvedValue(undefined as never),
+  createProducer: (jest.fn() as jest.Mock<any>).mockResolvedValue({
+    send: (jest.fn() as jest.Mock<any>).mockResolvedValue(undefined),
   }),
 }));
 
@@ -13,7 +13,7 @@ jest.mock('../../../src/ingestor/metrics', () => ({
     startTimer: jest.fn().mockReturnValue(jest.fn()),
   },
   registry: {
-    metrics: jest.fn().mockResolvedValue('# metrics'),
+    metrics: (jest.fn() as jest.Mock<any>).mockResolvedValue('# metrics'),
     contentType: 'text/plain; version=0.0.4',
   },
 }));
@@ -78,5 +78,21 @@ describe('POST /logs', () => {
   it('GET /metrics returns prometheus text', async () => {
     const res = await request(app).get('/metrics');
     expect(res.status).toBe(200);
+  });
+
+  it('returns 503 when Kafka is unavailable', async () => {
+    const { createProducer } = await import('../../../src/kafka/producer');
+    (createProducer as jest.MockedFunction<typeof createProducer>).mockRejectedValueOnce(
+      new Error('Kafka connection refused') as never
+    );
+
+    const res = await request(app).post('/logs').send({
+      service: 'auth',
+      level: 'error',
+      message: 'Login failed',
+      timestamp: new Date().toISOString(),
+    });
+    expect(res.status).toBe(503);
+    expect(res.body.error).toMatch(/unavailable/i);
   });
 });
