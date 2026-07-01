@@ -49,5 +49,35 @@
   ],
   "time": { "from": "now-1h", "to": "now" },
   "refresh": "30s",
-  "tags": ["log-aggregator"]
+  "tags": ["log-aggregator"],
+  "alerting": {
+    "1": {
+      "name": "High Error Rate",
+      "message": "Error rate exceeds 5% threshold",
+      "conditions": [
+        {
+          "type": "query",
+          "query": {
+            "params": ["A", "5m", "now"]
+          },
+          "reducer": {
+            "type": "avg",
+            "params": []
+          },
+          "evaluator": {
+            "type": "gt",
+            "params": [0.05]
+          },
+          "operator": {
+            "type": "and"
+          }
+        }
+      ],
+      "executionErrorState": "alerting",
+      "noDataState": "no_data",
+      "frequency": "1m",
+      "handler": 1,
+      "notifications": []
+    }
+  }
 }
