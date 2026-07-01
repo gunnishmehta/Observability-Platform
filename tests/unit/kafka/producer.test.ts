@@ -30,3 +30,33 @@ describe('createProducer', () => {
     expect(p1).toBe(p2);
   });
 });
+
+describe('createProducer error handling', () => {
+  it('allows retry after connect() fails', async () => {
+    jest.resetModules();
+
+    const mockConnect = jest.fn()
+      .mockRejectedValueOnce(new Error('Kafka unavailable') as never)
+      .mockResolvedValueOnce(undefined as never);
+    const mockSend = jest.fn().mockResolvedValue(undefined as never);
+
+    jest.mock('kafkajs', () => ({
+      Kafka: jest.fn().mockImplementation(() => ({
+        producer: jest.fn().mockReturnValue({
+          connect: mockConnect,
+          send: mockSend,
+          disconnect: jest.fn().mockResolvedValue(undefined as never),
+        }),
+      })),
+    }));
+
+    const { createProducer } = await import('../../../src/kafka/producer');
+
+    // First call should throw
+    await expect(createProducer()).rejects.toThrow('Kafka unavailable');
+
+    // Second call should succeed (retry is allowed)
+    const producer = await createProducer();
+    expect(producer).toBeDefined();
+  });
+});
