@@ -1,7 +1,13 @@
 {
   "name": "log-aggregation-system",
   "version": "1.0.0",
-  "description": "",
+  "description": "Log aggregation SDK and monitoring system",
+  "main": "dist/sdk/index.js",
+  "types": "dist/sdk/index.d.ts",
+  "files": [
+    "dist/sdk/",
+    "dist/shared/"
+  ],
   "directories": {
     "doc": "docs"
   },
