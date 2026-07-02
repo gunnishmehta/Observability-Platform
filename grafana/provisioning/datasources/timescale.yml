@@ -4,11 +4,15 @@ datasources:
     type: grafana-postgresql-datasource
     uid: timescaledb
     access: proxy
-    url: timescaledb:5432
-    database: logs
     user: postgres
-    secureJsonData:
-      password: postgres
+    basicAuth: false
+    isDefault: false
+    editable: true
     jsonData:
+      host: timescaledb
+      port: 5432
+      database: logs
       sslmode: disable
       timescaledb: true
+    secureJsonData:
+      password: postgres
