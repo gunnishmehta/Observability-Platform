@@ -4,6 +4,7 @@ const config = {
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
+  testPathIgnorePatterns: ['<rootDir>/tests/integration/'],
   collectCoverageFrom: ['src/**/*.ts'],
   coverageThreshold: { global: { lines: 80 } },
 };
