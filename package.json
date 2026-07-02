@@ -12,7 +12,8 @@
     "dev:alert-worker": "ts-node src/alert-worker/index.ts",
     "build": "tsc",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:integration": "jest --testPathPattern=tests/integration --no-coverage"
   },
   "keywords": [],
   "author": "",
