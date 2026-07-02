@@ -6,6 +6,7 @@ interface PrometheusResult {
 }
 
 interface PrometheusQueryResponse {
+  status: 'success' | 'error';
   data: {
     result: PrometheusResult[];
   };
@@ -23,6 +24,11 @@ export async function evaluateRules(
   }
 
   const body = (await response.json()) as PrometheusQueryResponse;
+
+  if (body.status !== 'success') {
+    throw new Error(`Prometheus query error: ${body.status}`);
+  }
+
   const alerts: AlertEvent[] = [];
 
   for (const result of body.data.result) {

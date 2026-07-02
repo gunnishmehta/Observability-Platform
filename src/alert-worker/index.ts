@@ -5,7 +5,7 @@ import { createProducer } from '../kafka/producer';
 async function start(): Promise<void> {
   const producer = await createProducer();
 
-  console.log(
+  console.info(
     `Alert worker running. Checking every ${config.alerting.checkIntervalMs}ms. ` +
     `Threshold: ${config.alerting.errorRateThreshold}`
   );
